@@ -22,9 +22,7 @@
 		const savedSearchEngine = localStorage.getItem('searchEngine');
 		const savedSites = localStorage.getItem('pinnedSites');
 
-		if (savedCity !== null) {
-			city.selectedCity = savedCity;
-		}
+		city.selectedCity = savedCity !== null && savedCity.trim() !== '' ? savedCity : 'Helsinki';
 		if (savedAccentColor !== null) {
 			theme.accent = savedAccentColor;
 		}
@@ -52,9 +50,12 @@
 	});
 
 	$effect(() => {
-		if (!loaded) return;
+		const selectedCity = city.selectedCity;
 
-		localStorage.setItem('city', city.selectedCity);
+		// Do not persist the placeholder before storage has been read.
+		if (!loaded || selectedCity === null) return;
+
+		localStorage.setItem('city', selectedCity);
 		localStorage.setItem('accentColor', theme.accent);
 		localStorage.setItem('background', background.type);
 		localStorage.setItem('searchEngine', searchEngine.url);

@@ -11,7 +11,14 @@
 
 	const accentColors: string[] = ['red', 'orange', 'purple', 'blue', 'green'];
 
-	let inputCity = $state(city.selectedCity);
+	let inputCity = $state(city.selectedCity ?? '');
+
+	// Follow city changes made elsewhere (e.g. stored value loaded after mount).
+	$effect.pre(() => {
+		const selectedCity = city.selectedCity;
+		inputCity = selectedCity ?? '';
+	});
+
 	let editSearchEngine = $state(searchEngine.url);
 
 	let editTitles = $state(pinnedSites.map((site) => site.title));
@@ -24,7 +31,7 @@
 		if (value !== '') {
 			city.selectedCity = value;
 		} else {
-			inputCity = city.selectedCity;
+			inputCity = city.selectedCity ?? '';
 		}
 	}
 

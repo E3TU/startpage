@@ -35,6 +35,9 @@
 	let weather: WeatherResponse | null = $state(null);
 	let error: string | null = $state(null);
 
+	// Monotonic id of the newest request; responses from older requests are dropped.
+	let requestId = 0;
+
 	const days: string[] = [
 		'Sunday',
 		'Monday',
@@ -69,10 +72,12 @@
 	});
 
 	export async function fetchWeather(selectedCity: string) {
+		const id = ++requestId;
+
 		error = null;
 		weather = null;
 
-		const url: string = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city.selectedCity)}&appid=${apiKey}&units=metric`;
+		const url: string = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(selectedCity)}&appid=${apiKey}&units=metric`;
 
 		try {
 			const res: Response = await fetch(url);
@@ -82,6 +87,9 @@
 				throw new Error(data.message ?? 'Weather unavailable');
 			}
 
+			// A newer request started while this one was in flight; ignore this result.
+			if (id !== requestId) return;
+
 			weather = {
 				temperature: data.main.temp,
 				country: data.sys.country,
@@ -90,6 +98,8 @@
 				weatherDesc: data.weather[0].main
 			};
 		} catch (err) {
+			if (id !== requestId) return;
+
 			error = err instanceof Error ? err.message : 'Weather unavailable';
 		}
 	}
@@ -99,7 +109,9 @@
 	{#if error}
 		<div class="error-state">
 			<p class="error-text">{error}</p>
-			<button class="retry" onclick={() => fetchWeather(city.selectedCity)}>Retry</button>
+			<button class="retry" onclick={() => city.selectedCity && fetchWeather(city.selectedCity)}>
+				Retry
+			</button>
 		</div>
 	{:else if weather}
 		<div class="left">
