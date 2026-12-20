@@ -19,7 +19,7 @@
 
 <div class="search-container">
 	<form class="search-form" onsubmit={handleSubmit}>
-		<input bind:value={searchTerm} placeholder="Search The Web" class="search" type="text" />
+		<input autofocus bind:value={searchTerm} placeholder="Search The Web" class="search" type="text" />
 		<button id="search-btn"><Icon icon="material-symbols:search-rounded"></Icon></button>
 	</form>
 </div>
